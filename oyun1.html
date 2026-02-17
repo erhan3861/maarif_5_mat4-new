@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taraftar Ligi - Görev 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* --- GENEL AYARLAR (STADYUM TEMASI) --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #2ecc71;
+            /* Çim Deseni */
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.1) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(0,0,0,0.1) 2px, transparent 2px),
+                linear-gradient(rgba(0,0,0,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.1) 1px, transparent 1px);
+            background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+            background-position: -2px -2px, -2px -2px, -1px -1px, -1px -1px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* --- ÜST BUTONLAR --- */
+        .top-bar {
+            position: absolute; top: 20px; width: 95%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 50; pointer-events: none;
+        }
+        .right-group { display: flex; gap: 10px; pointer-events: auto; }
+        
+        .top-btn {
+            padding: 8px 20px; border-radius: 8px; border: none;
+            font-family: 'Russo One', sans-serif; font-size: 0.9rem; letter-spacing: 1px;
+            text-decoration: none; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: auto; box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+        }
+
+        .home-btn { background: #f1c40f; color: #2c3e50; border: 2px solid #f39c12; }
+        .code-btn { background: #3498db; color: white; border: 2px solid #2980b9; }
+        .full-btn { background: #95a5a6; color: white; border: 2px solid #7f8c8d; }
+
+        .top-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.3); }
+
+        /* --- OYUN ALANI --- */
+        .stadium-container {
+            background: #2c3e50;
+            border: 8px solid #ecf0f1;
+            border-radius: 40px;
+            padding: 20px;
+            width: 90%; max-width: 700px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column; align-items: center;
+            position: relative;
+        }
+
+        /* Skor Tabelası */
+        .scoreboard {
+            background: #000;
+            color: #ff0000; /* LED Kırmızı */
+            font-family: 'Courier New', monospace; font-weight: bold;
+            width: 80%;
+            padding: 10px;
+            border: 4px solid #555;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px red;
+            display: flex; justify-content: space-around;
+        }
+
+        /* Tribün (Grid) */
+        .tribune {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            background: #34495e;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .seat {
+            width: 25px; height: 25px;
+            background: #7f8c8d; /* Boş koltuk */
+            border-radius: 5px;
+            transition: transform 0.3s;
+        }
+        .seat.red { background: #e74c3c; box-shadow: 0 0 5px #c0392b; animation: cheer 0.5s infinite alternate; }
+        .seat.blue { background: #3498db; box-shadow: 0 0 5px #2980b9; animation: cheer 0.6s infinite alternate-reverse; }
+
+        @keyframes cheer { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+
+        /* Kontrol Paneli */
+        .vs-panel {
+            display: flex; gap: 20px; align-items: center;
+        }
+
+        .team-btn {
+            padding: 15px 30px; border: none; border-radius: 10px;
+            font-family: 'Russo One', sans-serif; font-size: 1.2rem;
+            color: white; cursor: pointer; transition: transform 0.1s;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.3); min-width: 150px;
+        }
+
+        .btn-red { background: #e74c3c; border-bottom: 5px solid #c0392b; }
+        .btn-blue { background: #3498db; border-bottom: 5px solid #2980b9; }
+        .btn-equal { background: #f1c40f; border-bottom: 5px solid #f39c12; color: #2c3e50; }
+
+        .team-btn:active { transform: translateY(4px); border-bottom-width: 0; }
+        .team-btn:hover { filter: brightness(1.1); }
+
+        /* Soru Metni */
+        .question-text {
+            font-size: 1.1rem; margin-bottom: 15px; color: #ecf0f1;
+        }
+
+        /* Feedback Overlay */
+        .feedback-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100; border-radius: 30px; text-align: center;
+        }
+
+        .next-btn {
+            margin-top: 20px; padding: 12px 30px; background: #2ecc71; color: white;
+            border: none; border-radius: 25px; cursor: pointer; font-family: 'Russo One';
+        }
+
+        /* Şifre Kartı */
+        .secret-card {
+            border: 2px dashed #f1c40f; padding: 20px; border-radius: 10px; 
+            background: rgba(241, 196, 15, 0.1); margin-top: 15px; display: none;
+        }
+        .secret-letter { font-size: 4rem; color: #f1c40f; font-weight: bold; display: block; }
+
+        /* KODLAMA MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 1000;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-card {
+            background: #fff; padding: 30px; border-radius: 15px; max-width: 450px;
+            text-align: center; color: #333; position: relative; border-top: 5px solid #e74c3c;
+        }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; border: none; background: none; }
+        .action-link { display: block; background: #333; color: white; padding: 12px; border-radius: 8px; text-decoration: none; margin: 10px 0; font-weight: bold; }
+
+        @media (max-width: 600px) {
+            .seat { width: 15px; height: 15px; }
+            .vs-panel { flex-direction: column; gap: 10px; }
+            .team-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="top-btn home-btn">⌂ ANA MENÜ</a>
+        <div class="right-group">
+            <button onclick="openCodeModal()" class="top-btn code-btn">⌨ KODLA</button>
+            <button onclick="toggleFullScreen()" id="full-btn" class="top-btn full-btn">⛶ TAM EKRAN</button>
+        </div>
+    </div>
+
+    <div class="stadium-container">
+        <div class="scoreboard">
+            <span style="color:#e74c3c;">KIRMIZI</span>
+            <span id="score-text">MAÇ 1</span>
+            <span style="color:#3498db;">MAVİ</span>
+        </div>
+
+        <div class="question-text">Hangi taraftar grubu stadyumda daha fazla yer kaplıyor?</div>
+
+        <div class="tribune" id="tribune">
+            </div>
+
+        <div class="vs-panel">
+            <button class="team-btn btn-red" onclick="makeChoice('red')">
+                KIRMIZI<br><span id="frac-red" style="font-size:0.8rem;">1/2</span>
+            </button>
+            <button class="team-btn btn-equal" onclick="makeChoice('equal')">
+                EŞİT<br><span style="font-size:0.8rem;">=</span>
+            </button>
+            <button class="team-btn btn-blue" onclick="makeChoice('blue')">
+                MAVİ<br><span id="frac-blue" style="font-size:0.8rem;">1/4</span>
+            </button>
+        </div>
+
+        <div class="feedback-overlay" id="feedback">
+            <h1 style="font-size: 4rem; margin:0;">⚽</h1>
+            <h2 style="color:#2ecc71;" id="fb-title">GOOOL!</h2>
+            <p id="fb-msg">Doğru analiz. Tribünlerin hakimi belli oldu.</p>
+            
+            <div class="secret-card" id="secret-card">
+                ŞİFRE PARÇASI:
+                <span class="secret-letter">S</span>
+            </div>
+
+            <button class="next-btn" id="next-btn" onclick="nextLevel()">SIRADAKİ MAÇ ▶</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="close-btn" onclick="closeCodeModal()">×</button>
+            <h2 style="color:#e74c3c;">⚽ Stadyum Yazılımı</h2>
+            <p>Taraftar dağılımını kodlarla yönet!</p>
+            <a href="https://github.com/erhan3861/maarif_5_mat_1/blob/main/oyun1.html" target="_blank" class="action-link" style="background:#2c3e50;">🐙 GitHub Kaynak Kodu</a>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="action-link" style="background:#3498db;">✨ Talent14 Editörü</a>
+        </div>
+    </div>
+
+    <script>
+        // --- TAM EKRAN ---
+        function toggleFullScreen() {
+            const btn = document.getElementById('full-btn');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                btn.innerHTML = "⛶ KÜÇÜLT";
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    btn.innerHTML = "⛶ TAM EKRAN";
+                }
+            }
+        }
+
+        // --- OYUN VERİLERİ ---
+        // Toplam 50 koltuk üzerinden hesaplama
+        const TOTAL_SEATS = 50;
+
+        const levels = [
+            { 
+                rText: "10/50", rVal: 10, 
+                bText: "25/50", bVal: 25 
+            }, // Mavi Büyük (Payda eşit)
+            { 
+                rText: "1/2", rVal: 25, 
+                bText: "1/5", bVal: 10 
+            }, // Kırmızı Büyük (Yarım > Parça)
+            { 
+                rText: "20/50", rVal: 20, 
+                bText: "4/10", bVal: 20 
+            }, // Eşit (Denk Kesir)
+            { 
+                rText: "3/10", rVal: 15, 
+                bText: "1/2", bVal: 25 
+            }, // Mavi Büyük (Karşılaştırma)
+            { 
+                rText: "40/50", rVal: 40, 
+                bText: "1/5", bVal: 10 
+            }  // Kırmızı Büyük
+        ];
+
+        let currentIdx = 0;
+
+        window.onload = loadLevel;
+
+        function loadLevel() {
+            if (currentIdx >= levels.length) {
+                return;
+            }
+
+            const data = levels[currentIdx];
+            
+            // UI Güncelle
+            document.getElementById('score-text').innerText = "MAÇ " + (currentIdx + 1);
+            document.getElementById('frac-red').innerText = data.rText;
+            document.getElementById('frac-blue').innerText = data.bText;
+            document.getElementById('feedback').style.display = 'none';
+
+            renderSeats(data.rVal, data.bVal);
+        }
+
+        function renderSeats(redCount, blueCount) {
+            const container = document.getElementById('tribune');
+            container.innerHTML = "";
+            
+            // Karıştırmadan önce array oluştur
+            let seats = [];
+            for(let i=0; i<redCount; i++) seats.push('red');
+            for(let i=0; i<blueCount; i++) seats.push('blue');
+            const emptyCount = TOTAL_SEATS - (redCount + blueCount);
+            for(let i=0; i<emptyCount; i++) seats.push('empty');
+
+            // Karıştır (Görsel olarak dağıt) [Opsiyonel: Dağınık veya Düzenli]
+            // Karşılaştırma kolay olsun diye düzenli yapalım (Önce kırmızılar, sonra maviler)
+            // Ya da hafif karışık ama gruplu. Şimdilik sıralı yapalım, sayması kolay olsun.
+            
+            seats.forEach(type => {
+                const seat = document.createElement('div');
+                seat.className = `seat ${type}`;
+                container.appendChild(seat);
+            });
+        }
+
+        function makeChoice(choice) {
+            const data = levels[currentIdx];
+            let correct = "";
+
+            if (data.rVal > data.bVal) correct = "red";
+            else if (data.bVal > data.rVal) correct = "blue";
+            else correct = "equal";
+
+            if (choice === correct) {
+                showFeedback(true);
+            } else {
+                alert("Yanlış Tahmin! Koltuklara ve kesirlere dikkatli bak.");
+            }
+        }
+
+        function showFeedback(isSuccess) {
+            const fb = document.getElementById('feedback');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            const nextBtn = document.getElementById('next-btn');
+
+            fb.style.display = 'flex';
+
+            if (currentIdx === levels.length - 1) {
+                title.innerText = "ŞAMPİYON!";
+                msg.innerText = "Tüm maç analizlerini doğru yaptın. İşte şifre parçan:";
+                document.getElementById('secret-card').style.display = 'block';
+                nextBtn.innerText = "ANA MENÜYE DÖN";
+                nextBtn.onclick = () => window.location.href = 'index.html';
+            } else {
+                document.getElementById('secret-card').style.display = 'none';
+                nextBtn.innerText = "SIRADAKİ MAÇ ▶";
+                nextBtn.onclick = nextLevel;
+            }
+        }
+
+        function nextLevel() {
+            currentIdx++;
+            loadLevel();
+        }
+
+        // --- KODLAMA MODAL ---
+        function openCodeModal() { document.getElementById('codeModal').style.display = 'flex'; }
+        function closeCodeModal() { document.getElementById('codeModal').style.display = 'none'; }
+        document.getElementById('codeModal').addEventListener('click', function(e) {
+            if(e.target === this) closeCodeModal();
+        });
+
+    </script>
+</body>
+</html>

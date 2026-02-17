@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adil Paylaşım - Görev 2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;700&family=Nunito:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* --- GENEL AYARLAR (DOĞA/ARAZİ TEMASI) --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #8bc34a;
+            /* Topografya Haritası Deseni */
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.1) 0, rgba(255,255,255,0.1) 1px, transparent 1px, transparent 20px),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.2) 0%, transparent 50%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            overflow: hidden;
+        }
+
+        /* --- ÜST BUTONLAR --- */
+        .top-bar {
+            position: absolute; top: 20px; width: 95%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 50; pointer-events: none;
+        }
+        .right-group { display: flex; gap: 10px; pointer-events: auto; }
+        
+        .top-btn {
+            padding: 8px 20px; border-radius: 8px; border: none;
+            font-family: 'Changa', sans-serif; font-weight: 700; font-size: 1rem;
+            text-decoration: none; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: auto; box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        .home-btn { background: #fff; color: #558b2f; border: 2px solid #558b2f; }
+        .code-btn { background: #795548; color: white; border: 2px solid #5d4037; }
+        .full-btn { background: #009688; color: white; border: 2px solid #00796b; }
+
+        .top-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
+
+        /* --- OYUN ALANI --- */
+        .game-board {
+            background: rgba(255, 255, 255, 0.9);
+            border: 8px solid #5d4037; /* Çit Rengi */
+            border-radius: 20px;
+            padding: 20px;
+            width: 90%; max-width: 800px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+        }
+
+        .level-badge {
+            background: #5d4037; color: #fff; padding: 5px 15px; border-radius: 15px;
+            font-size: 0.9rem; display: inline-block; margin-bottom: 15px;
+        }
+
+        .question-text { font-size: 1.2rem; color: #33691e; margin-bottom: 20px; font-weight: bold; }
+
+        /* ARAZİLER (Plots) */
+        .plots-container {
+            display: flex; justify-content: center; gap: 40px; margin-bottom: 30px;
+            align-items: flex-end;
+        }
+
+        .plot-wrapper {
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+
+        .land-plot {
+            width: 200px; height: 200px;
+            background: #fff;
+            border: 4px solid #333;
+            display: grid;
+            /* Grid yapısı JS ile ayarlanacak */
+            overflow: hidden;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .plot-cell {
+            border: 1px dashed rgba(0,0,0,0.2);
+            background: #e0e0e0; /* Boş toprak */
+            transition: background 0.3s;
+        }
+
+        .plot-cell.owned {
+            background: #8bc34a; /* Çim/Sahipli */
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(255,255,255,0.3) 5px, rgba(255,255,255,0.3) 10px);
+        }
+
+        .owner-label {
+            font-family: 'Changa', sans-serif; font-size: 1.2rem; font-weight: bold;
+            background: #333; color: #fff; padding: 5px 15px; border-radius: 5px;
+        }
+
+        /* Karşılaştırma Butonları */
+        .compare-panel {
+            display: flex; gap: 15px; justify-content: center;
+        }
+
+        .comp-btn {
+            width: 60px; height: 60px; border-radius: 50%; border: none;
+            font-size: 1.5rem; cursor: pointer; color: white;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3); transition: transform 0.1s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .btn-left { background: #e67e22; }
+        .btn-eq { background: #95a5a6; }
+        .btn-right { background: #e67e22; }
+
+        .comp-btn:active { transform: translateY(4px); box-shadow: none; }
+        .comp-btn:hover { filter: brightness(1.1); }
+
+        /* Feedback Overlay */
+        .feedback-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95); display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100; border-radius: 12px; text-align: center;
+        }
+
+        .next-btn {
+            margin-top: 20px; padding: 12px 30px; background: #558b2f; color: white;
+            border: none; border-radius: 25px; cursor: pointer; font-family: 'Changa'; font-size: 1.1rem;
+        }
+
+        /* Şifre Kartı */
+        .secret-card {
+            border: 2px dashed #558b2f; padding: 20px; border-radius: 10px; 
+            background: #dcedc8; margin-top: 15px; display: none;
+        }
+        .secret-letter { font-size: 4rem; color: #33691e; font-weight: bold; display: block; }
+
+        /* KODLAMA MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 1000;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-card {
+            background: #fff; padding: 30px; border-radius: 15px; max-width: 450px;
+            text-align: center; color: #333; position: relative; border-top: 5px solid #795548;
+        }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; border: none; background: none; }
+        .action-link { display: block; background: #333; color: white; padding: 12px; border-radius: 8px; text-decoration: none; margin: 10px 0; font-weight: bold; }
+
+        @media (max-width: 650px) {
+            .plots-container { gap: 10px; transform: scale(0.8); }
+            .land-plot { width: 140px; height: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="top-btn home-btn">⌂ ANA MENÜ</a>
+        <div class="right-group">
+            <button onclick="openCodeModal()" class="top-btn code-btn">⌨ KODLA</button>
+            <button onclick="toggleFullScreen()" id="full-btn" class="top-btn full-btn">⛶ TAM EKRAN</button>
+        </div>
+    </div>
+
+    <div class="game-board">
+        <div class="level-badge">TAPU DAİRESİ: <span id="level-idx">1/5</span></div>
+        <div class="question-text">Hangi kardeşin arazisi daha büyük?</div>
+
+        <div class="plots-container">
+            <div class="plot-wrapper">
+                <div class="land-plot" id="plot-left"></div>
+                <div class="owner-label">ALİ (<span id="frac-l">1/2</span>)</div>
+            </div>
+
+            <div class="plot-wrapper">
+                <div class="land-plot" id="plot-right"></div>
+                <div class="owner-label">AYŞE (<span id="frac-r">1/4</span>)</div>
+            </div>
+        </div>
+
+        <div class="compare-panel">
+            <button class="comp-btn btn-left" onclick="checkAnswer('left')">&gt;</button>
+            <button class="comp-btn btn-eq" onclick="checkAnswer('equal')">=</button>
+            <button class="comp-btn btn-right" onclick="checkAnswer('right')">&lt;</button>
+        </div>
+
+        <div class="feedback-overlay" id="feedback">
+            <h1 style="font-size: 4rem; margin:0;">🌱</h1>
+            <h2 style="color:#558b2f;" id="fb-title">ADİL TESPİT!</h2>
+            <p id="fb-msg">Görsel modellerle doğru karşılaştırma yaptın.</p>
+            
+            <div class="secret-card" id="secret-card">
+                ŞİFRE PARÇASI:
+                <span class="secret-letter">I</span>
+            </div>
+
+            <button class="next-btn" id="next-btn" onclick="nextLevel()">SIRADAKİ ARAZİ ▶</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="close-btn" onclick="closeCodeModal()">×</button>
+            <h2 style="color:#795548;">📐 Arazi Kodları</h2>
+            <p>Parselleri CSS Grid ile nasıl böldük?</p>
+            <a href="https://github.com/erhan3861/maarif_5_mat_1/blob/main/oyun2.html" target="_blank" class="action-link" style="background:#3e2723;">🐙 GitHub Kaynak Kodu</a>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="action-link" style="background:#5d4037;">✨ Talent14 Editörü</a>
+        </div>
+    </div>
+
+    <script>
+        // --- TAM EKRAN ---
+        function toggleFullScreen() {
+            const btn = document.getElementById('full-btn');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                btn.innerHTML = "⛶ KÜÇÜLT";
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    btn.innerHTML = "⛶ TAM EKRAN";
+                }
+            }
+        }
+
+        // --- OYUN VERİLERİ ---
+        // cols/rows: Grid yapısı için (Alan modeli)
+        // val: Matematiksel değer
+        const levels = [
+            { 
+                l: { n: 1, d: 2, cols: 1, rows: 2, val: 0.5 }, 
+                r: { n: 1, d: 4, cols: 2, rows: 2, val: 0.25 } 
+            }, // 1/2 > 1/4 (Görsel olarak bariz)
+            { 
+                l: { n: 2, d: 4, cols: 2, rows: 2, val: 0.5 }, 
+                r: { n: 1, d: 2, cols: 1, rows: 2, val: 0.5 } 
+            }, // 2/4 = 1/2 (Denklik - Şekil farklı alan aynı)
+            { 
+                l: { n: 3, d: 4, cols: 2, rows: 2, val: 0.75 }, 
+                r: { n: 2, d: 3, cols: 1, rows: 3, val: 0.66 } 
+            }, // 3/4 > 2/3 (Yakın ama görsel fark edilir)
+            { 
+                l: { n: 1, d: 3, cols: 1, rows: 3, val: 0.33 }, 
+                r: { n: 2, d: 6, cols: 2, rows: 3, val: 0.33 } 
+            }, // 1/3 = 2/6 (Denklik)
+            { 
+                l: { n: 4, d: 5, cols: 1, rows: 5, val: 0.8 }, 
+                r: { n: 9, d: 10, cols: 2, rows: 5, val: 0.9 } 
+            }  // 4/5 < 9/10
+        ];
+
+        let currentIdx = 0;
+
+        window.onload = loadLevel;
+
+        function loadLevel() {
+            if (currentIdx >= levels.length) {
+                return;
+            }
+
+            const data = levels[currentIdx];
+            
+            // UI Güncelle
+            document.getElementById('level-idx').innerText = (currentIdx + 1) + "/" + levels.length;
+            document.getElementById('frac-l').innerText = `${data.l.n}/${data.l.d}`;
+            document.getElementById('frac-r').innerText = `${data.r.n}/${data.r.d}`;
+            document.getElementById('feedback').style.display = 'none';
+
+            // Arazileri Çiz
+            renderPlot('plot-left', data.l);
+            renderPlot('plot-right', data.r);
+        }
+
+        function renderPlot(elementId, plotData) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = "";
+            
+            // CSS Grid Ayarı
+            container.style.gridTemplateColumns = `repeat(${plotData.cols}, 1fr)`;
+            container.style.gridTemplateRows = `repeat(${plotData.rows}, 1fr)`;
+
+            // Hücreleri Oluştur
+            const totalCells = plotData.d; // Payda kadar parça olmalı (veya modellemeye uygun)
+            // Not: cols * rows = payda olmalı. Veriyi buna göre hazırladım.
+            
+            for (let i = 0; i < totalCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'plot-cell';
+                if (i < plotData.n) {
+                    cell.classList.add('owned'); // Pay kadar boya
+                }
+                container.appendChild(cell);
+            }
+        }
+
+        function checkAnswer(choice) {
+            const data = levels[currentIdx];
+            let correct = "";
+
+            if (data.l.val > data.r.val) correct = "left";
+            else if (data.r.val > data.l.val) correct = "right";
+            else correct = "equal";
+
+            if (choice === correct) {
+                showFeedback(true);
+            } else {
+                alert("Hatalı Karar! Taralı alanların büyüklüğüne dikkatlice bak.");
+            }
+        }
+
+        function showFeedback(isSuccess) {
+            const fb = document.getElementById('feedback');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            const nextBtn = document.getElementById('next-btn');
+
+            fb.style.display = 'flex';
+
+            if (currentIdx === levels.length - 1) {
+                title.innerText = "ADİL PAYLAŞIM!";
+                msg.innerText = "Kadastro işlemlerini hatasız tamamladın. Şifre parçan:";
+                document.getElementById('secret-card').style.display = 'block';
+                nextBtn.innerText = "ANA MENÜYE DÖN";
+                nextBtn.onclick = () => window.location.href = 'index.html';
+            } else {
+                document.getElementById('secret-card').style.display = 'none';
+                nextBtn.innerText = "SIRADAKİ ARAZİ ▶";
+                nextBtn.onclick = nextLevel;
+            }
+        }
+
+        function nextLevel() {
+            currentIdx++;
+            loadLevel();
+        }
+
+        // --- KODLAMA MODAL ---
+        function openCodeModal() { document.getElementById('codeModal').style.display = 'flex'; }
+        function closeCodeModal() { document.getElementById('codeModal').style.display = 'none'; }
+        document.getElementById('codeModal').addEventListener('click', function(e) {
+            if(e.target === this) closeCodeModal();
+        });
+
+    </script>
+</body>
+</html>

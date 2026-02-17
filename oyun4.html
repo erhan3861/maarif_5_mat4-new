@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiket Dedektifi - Görev 5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Roboto:wght@500;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- GENEL AYARLAR (MARKET TEMASI) --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f6fa;
+            /* Market Zemini */
+            background-image: 
+                linear-gradient(45deg, #dcdde1 25%, transparent 25%, transparent 75%, #dcdde1 75%, #dcdde1),
+                linear-gradient(45deg, #dcdde1 25%, transparent 25%, transparent 75%, #dcdde1 75%, #dcdde1);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #2f3640;
+            overflow: hidden;
+        }
+
+        /* --- ÜST BUTONLAR --- */
+        .top-bar {
+            position: absolute; top: 20px; width: 95%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 50; pointer-events: none;
+        }
+        .right-group { display: flex; gap: 10px; pointer-events: auto; }
+        
+        .top-btn {
+            padding: 8px 20px; border-radius: 8px; border: none;
+            font-family: 'Righteous', cursive; font-size: 0.9rem; letter-spacing: 1px;
+            text-decoration: none; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: auto; box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        .home-btn { background: #e84118; color: white; border: 2px solid #c23616; }
+        .code-btn { background: #00a8ff; color: white; border: 2px solid #0097e6; }
+        .full-btn { background: #718093; color: white; border: 2px solid #2f3640; }
+
+        .top-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.2); }
+
+        /* --- OYUN ALANI --- */
+        .aisle-container {
+            width: 90%; max-width: 900px;
+            height: 75vh;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            display: flex; flex-direction: column; align-items: center;
+            position: relative; overflow: hidden;
+            border: 5px solid #353b48;
+        }
+
+        /* Header / Tabela */
+        .aisle-header {
+            background: #e84118; color: white; width: 100%;
+            padding: 15px; text-align: center;
+            font-family: 'Righteous', cursive; font-size: 1.5rem;
+            border-bottom: 5px solid #c23616;
+            display: flex; justify-content: space-between; align-items: center;
+            box-sizing: border-box;
+        }
+
+        .savings-box {
+            background: #4cd137; padding: 5px 15px; border-radius: 10px;
+            font-size: 1rem; box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        /* Raf Sistemi */
+        .shelf-area {
+            flex: 1; width: 100%;
+            display: flex; justify-content: center; align-items: flex-end;
+            padding-bottom: 50px;
+            background: linear-gradient(to bottom, #f5f6fa 80%, #dcdde1 100%);
+            position: relative;
+        }
+
+        /* Raf Tahtası */
+        .shelf-board {
+            position: absolute; bottom: 40px; width: 90%; height: 20px;
+            background: #e1b12c;
+            border-radius: 5px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            z-index: 1;
+        }
+
+        /* Ürün Kartları */
+        .products-wrapper {
+            display: flex; gap: 50px; z-index: 2; margin-bottom: 20px;
+        }
+
+        .product-card {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            width: 220px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+            border: 1px solid #ddd;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .product-card:hover {
+            transform: scale(1.05) translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border-color: #00a8ff;
+        }
+
+        .p-image { font-size: 5rem; display: block; margin-bottom: 10px; transition: transform 0.2s; }
+        .product-card:hover .p-image { transform: scale(1.1); }
+
+        .p-name { font-weight: 900; font-size: 1.2rem; color: #2f3640; display: block; margin-bottom: 10px; }
+
+        /* Fiyat Etiketi */
+        .price-tag {
+            background: #fbc531;
+            color: #2f3640;
+            padding: 10px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            border-radius: 5px;
+            border: 2px dashed #2f3640;
+            position: relative;
+            display: inline-block;
+            transform: rotate(-2deg);
+        }
+        
+        .price-tag::after {
+            content: 'TL'; font-size: 0.8rem; vertical-align: super;
+        }
+
+        /* Barkod Süsü */
+        .barcode {
+            height: 10px; width: 80%; background: repeating-linear-gradient(90deg, #333 0, #333 2px, transparent 2px, transparent 4px);
+            margin: 10px auto 0; opacity: 0.5;
+        }
+
+        /* Soru Metni */
+        .instruction {
+            position: absolute; top: 80px;
+            font-size: 1.2rem; color: #7f8fa6;
+            background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Sepet Animasyonu */
+        .cart-animation {
+            position: absolute; bottom: 10px; right: 10px;
+            font-size: 4rem; opacity: 0.2;
+        }
+
+        /* Feedback Overlay */
+        .feedback-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(47, 54, 64, 0.95); display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100; border-radius: 20px; text-align: center;
+        }
+
+        .fb-icon { font-size: 5rem; margin-bottom: 10px; }
+        .next-btn {
+            margin-top: 20px; padding: 15px 40px; background: #e84118; color: white;
+            border: none; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 1.2rem;
+            font-family: 'Righteous', cursive; box-shadow: 0 5px 0 #c23616;
+        }
+        .next-btn:active { transform: translateY(4px); box-shadow: none; }
+
+        /* Şifre Kartı */
+        .secret-card {
+            border: 3px dashed #e84118; padding: 25px; border-radius: 15px; 
+            background: #fff; margin-top: 20px; display: none; color: #2f3640;
+        }
+        .secret-letter { font-size: 4rem; color: #e84118; font-weight: 900; display: block; margin-top: 10px; }
+
+        /* KODLAMA MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 1000;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-card {
+            background: #fff; padding: 30px; border-radius: 15px; max-width: 450px;
+            text-align: center; color: #333; position: relative; border-top: 5px solid #00a8ff;
+        }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; border: none; background: none; }
+        .action-link { display: block; background: #333; color: white; padding: 12px; border-radius: 8px; text-decoration: none; margin: 10px 0; font-weight: bold; }
+
+        @media (max-width: 650px) {
+            .products-wrapper { gap: 15px; transform: scale(0.9); }
+            .product-card { width: 140px; }
+            .p-image { font-size: 3rem; }
+            .price-tag { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="top-btn home-btn">⌂ ANA MENÜ</a>
+        <div class="right-group">
+            <button onclick="openCodeModal()" class="top-btn code-btn">⌨ KODLA</button>
+            <button onclick="toggleFullScreen()" id="full-btn" class="top-btn full-btn">⛶ TAM EKRAN</button>
+        </div>
+    </div>
+
+    <div class="aisle-container">
+        <div class="aisle-header">
+            <span>REYON <span id="level-idx">1/5</span></span>
+            <div class="savings-box">💰 TASARRUF: <span id="savings-score">0.00</span> TL</div>
+        </div>
+
+        <div class="instruction">Hangisi daha ekonomik (ucuz)?</div>
+
+        <div class="shelf-area">
+            <div class="products-wrapper" id="products-area">
+                </div>
+            <div class="shelf-board"></div>
+        </div>
+
+        <div class="cart-animation">🛒</div>
+
+        <div class="feedback-overlay" id="feedback">
+            <div class="fb-icon" id="fb-icon">🌟</div>
+            <h2 style="color:#fbc531;" id="fb-title">HARİKA SEÇİM!</h2>
+            <p id="fb-msg" style="color:#fff; font-size:1.2rem;">Bütçeni korudun.</p>
+            
+            <div class="secret-card" id="secret-card">
+                ŞİFRE PARÇASI:
+                <span class="secret-letter">M</span>
+            </div>
+
+            <button class="next-btn" id="next-btn" onclick="nextLevel()">SIRADAKİ ÜRÜN ▶</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="close-btn" onclick="closeCodeModal()">×</button>
+            <h2 style="color:#00a8ff;">🏷️ Fiyat Algoritması</h2>
+            <p>Küçüktür (<) operatörü ile en iyi fiyatı bul!</p>
+            <a href="https://github.com/erhan3861/maarif_5_mat_1/blob/main/oyun5.html" target="_blank" class="action-link" style="background:#2f3640;">🐙 GitHub Kaynak Kodu</a>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="action-link" style="background:#00a8ff;">✨ Talent14 Editörü</a>
+        </div>
+    </div>
+
+    <script>
+        // --- TAM EKRAN ---
+        function toggleFullScreen() {
+            const btn = document.getElementById('full-btn');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                btn.innerHTML = "⛶ KÜÇÜLT";
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    btn.innerHTML = "⛶ TAM EKRAN";
+                }
+            }
+        }
+
+        // --- OYUN VERİLERİ ---
+        // MAT.5.1.4: Ondalık Karşılaştırma, Tasarruf
+        const levels = [
+            {
+                name: "Süt (1L)",
+                emoji: "🥛",
+                items: [
+                    { id: 1, price: 24.50, brand: "Marka A" },
+                    { id: 2, price: 24.25, brand: "Marka B" } // Ucuz
+                ]
+            },
+            {
+                name: "Pirinç (1kg)",
+                emoji: "🍚",
+                items: [
+                    { id: 1, price: 45.90, brand: "Lüks" }, // Pahalı
+                    { id: 2, price: 45.09, brand: "Eko" }   // Ucuz (Basamak tuzağı: 90 > 09)
+                ]
+            },
+            {
+                name: "Şampuan",
+                emoji: "🧴",
+                items: [
+                    { id: 1, price: 85.50, brand: "Parlak" }, 
+                    { id: 2, price: 85.55, brand: "İpek" }   // Pahalı
+                ]
+            },
+            {
+                name: "Çikolata",
+                emoji: "🍫",
+                items: [
+                    { id: 1, price: 12.00, brand: "Tam" }, 
+                    { id: 2, price: 11.99, brand: "Fırsat" } // Ucuz
+                ]
+            },
+            {
+                name: "Defter",
+                emoji: "📓",
+                items: [
+                    { id: 1, price: 30.15, brand: "Okul" }, // Pahalı
+                    { id: 2, price: 30.10, brand: "Not" }   // Ucuz
+                ]
+            }
+        ];
+
+        let currentIdx = 0;
+        let totalSavings = 0;
+
+        window.onload = loadLevel;
+
+        function loadLevel() {
+            if (currentIdx >= levels.length) {
+                return;
+            }
+
+            const data = levels[currentIdx];
+            document.getElementById('level-idx').innerText = (currentIdx + 1) + "/" + levels.length;
+            document.getElementById('feedback').style.display = 'none';
+
+            const container = document.getElementById('products-area');
+            container.innerHTML = "";
+
+            // Ürünleri karıştır (Solda/Sağda rastgele çıksın)
+            let items = [...data.items].sort(() => Math.random() - 0.5);
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => checkPrice(item, items);
+                
+                card.innerHTML = `
+                    <span class="p-image">${data.emoji}</span>
+                    <span class="p-name">${data.name}<br><small style="color:#aaa">${item.brand}</small></span>
+                    <div class="price-tag">${item.price.toFixed(2)}</div>
+                    <div class="barcode"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkPrice(selectedItem, allItems) {
+            // En ucuz olanı bul
+            const cheapestItem = allItems.reduce((prev, curr) => prev.price < curr.price ? prev : curr);
+            
+            if (selectedItem.id === cheapestItem.id) {
+                // Doğru (Tasarruf edildi)
+                const expensiveItem = allItems.find(i => i.id !== selectedItem.id);
+                const savedAmount = expensiveItem.price - selectedItem.price;
+                totalSavings += savedAmount;
+                
+                updateSavings();
+                showFeedback(true, savedAmount);
+            } else {
+                // Yanlış
+                alert(`Daha uygunu vardı! ${selectedItem.price} > ${cheapestItem.price}. Dikkatli bak.`);
+            }
+        }
+
+        function updateSavings() {
+            document.getElementById('savings-score').innerText = totalSavings.toFixed(2);
+        }
+
+        function showFeedback(isSuccess, amount) {
+            const fb = document.getElementById('feedback');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            const icon = document.getElementById('fb-icon');
+            const nextBtn = document.getElementById('next-btn');
+
+            fb.style.display = 'flex';
+            icon.innerText = "💰";
+            title.innerText = "TASARRUF ETTİN!";
+            msg.innerText = `Harika! ${amount.toFixed(2)} TL cebinde kaldı.`;
+
+            if (currentIdx === levels.length - 1) {
+                title.innerText = "BİLİNÇLİ TÜKETİCİ!";
+                msg.innerHTML = `Toplam Tasarruf: <b>${totalSavings.toFixed(2)} TL</b>.<br>İşte şifre parçan:`;
+                document.getElementById('secret-card').style.display = 'block';
+                nextBtn.innerText = "ANA MENÜYE DÖN";
+                nextBtn.onclick = () => window.location.href = 'index.html';
+            } else {
+                document.getElementById('secret-card').style.display = 'none';
+                nextBtn.innerText = "SIRADAKİ ÜRÜN ▶";
+                nextBtn.onclick = nextLevel;
+            }
+        }
+
+        function nextLevel() {
+            currentIdx++;
+            loadLevel();
+        }
+
+        // --- KODLAMA MODAL ---
+        function openCodeModal() { document.getElementById('codeModal').style.display = 'flex'; }
+        function closeCodeModal() { document.getElementById('codeModal').style.display = 'none'; }
+        document.getElementById('codeModal').addEventListener('click', function(e) {
+            if(e.target === this) closeCodeModal();
+        });
+
+    </script>
+</body>
+</html>

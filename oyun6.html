@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeşil Gelecek - Görev 6</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- GENEL AYARLAR (CYBER/ECO TEMASI) --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #051e11;
+            background-image: 
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 128, .05) 25%, rgba(0, 255, 128, .05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 128, .05) 75%, rgba(0, 255, 128, .05) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 128, .05) 25%, rgba(0, 255, 128, .05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 128, .05) 75%, rgba(0, 255, 128, .05) 76%, transparent 77%, transparent);
+            background-size: 50px 50px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #00ff80;
+            overflow: hidden;
+        }
+
+        /* --- ÜST BUTONLAR --- */
+        .top-bar {
+            position: absolute; top: 20px; width: 95%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 50; pointer-events: none;
+        }
+        .right-group { display: flex; gap: 10px; pointer-events: auto; }
+        
+        .top-btn {
+            padding: 8px 20px; border-radius: 5px; border: 1px solid #00ff80;
+            font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.8rem; letter-spacing: 2px;
+            text-decoration: none; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: auto; background: rgba(0, 255, 128, 0.1); color: #00ff80;
+            box-shadow: 0 0 10px rgba(0, 255, 128, 0.2);
+        }
+
+        .top-btn:hover { background: #00ff80; color: #000; box-shadow: 0 0 20px rgba(0, 255, 128, 0.6); }
+
+        /* --- OYUN KONSOLU --- */
+        .dashboard {
+            width: 95%; max-width: 1000px;
+            height: 80vh;
+            display: grid;
+            grid-template-columns: 1fr 300px 1fr;
+            grid-template-rows: auto 1fr auto;
+            gap: 15px;
+            padding: 20px;
+            background: rgba(0, 20, 10, 0.8);
+            border: 2px solid #00ff80;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0, 255, 128, 0.15), inset 0 0 50px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        /* Başlık */
+        .dash-header {
+            grid-column: 1 / -1;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 255, 128, 0.3);
+            padding-bottom: 10px;
+        }
+        .mission-title { font-family: 'Orbitron'; font-size: 1.5rem; text-transform: uppercase; text-shadow: 0 0 10px #00ff80; }
+        
+        /* Revize Edilen Kısım: Konu ve Seviye Ayrı */
+        .mission-info-bar { color: #88dda5; font-size: 1rem; margin-top: 5px; display: flex; justify-content: center; gap: 20px; }
+
+        /* Orta Alan (Dünya/Radar) */
+        .center-panel {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative;
+        }
+
+        .globe-holo {
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #0044ff 20%, #000 100%);
+            border: 2px solid #00aaff;
+            box-shadow: 0 0 30px #00aaff;
+            position: relative;
+            animation: pulseGlobe 4s infinite ease-in-out;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 4rem;
+        }
+        @keyframes pulseGlobe { 0%, 100% { box-shadow: 0 0 20px #00aaff; } 50% { box-shadow: 0 0 40px #00aaff, 0 0 60px rgba(0,170,255,0.2); } }
+
+        /* Veri Panelleri (Sol/Sağ) */
+        .data-panel {
+            background: rgba(0, 255, 128, 0.05);
+            border: 1px solid rgba(0, 255, 128, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-panel:hover { background: rgba(0, 255, 128, 0.1); border-color: #fff; }
+        
+        .panel-title { font-family: 'Orbitron'; font-size: 1.2rem; color: #fff; margin-bottom: 10px; }
+        .panel-value { font-size: 3.5rem; font-weight: bold; text-shadow: 0 0 10px currentColor; }
+        .panel-bar { width: 80%; height: 10px; background: #333; margin-top: 15px; border-radius: 5px; overflow: hidden; }
+        .panel-progress { height: 100%; background: #00ff80; width: 0%; transition: width 1s ease; }
+
+        /* Bölge Renkleri */
+        .region-a { color: #ff9f43; }
+        .region-a .panel-progress { background: #ff9f43; }
+        
+        .region-b { color: #00d2ff; }
+        .region-b .panel-progress { background: #00d2ff; }
+
+        /* Soru Alt Panel */
+        .action-panel {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding-top: 10px;
+        }
+        
+        .question-text { font-size: 1.5rem; margin-bottom: 20px; color: #fff; font-weight: bold; }
+
+        /* Tarama Efekti */
+        .scan-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: rgba(0, 255, 128, 0.5);
+            box-shadow: 0 0 10px #00ff80;
+            animation: scan 3s linear infinite;
+            pointer-events: none; opacity: 0.3;
+        }
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+
+        /* Feedback Overlay */
+        .feedback-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100; border-radius: 18px; text-align: center;
+        }
+
+        .badge-icon { font-size: 5rem; margin-bottom: 20px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+
+        .next-btn {
+            margin-top: 30px; padding: 15px 50px; background: #00ff80; color: #000;
+            border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: 'Orbitron'; font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(0,255,128,0.5);
+        }
+
+        /* Şifre Kartı Final */
+        .secret-card {
+            border: 4px solid #fff; padding: 30px; border-radius: 15px; 
+            background: rgba(255,255,255,0.1); margin-top: 20px; display: none;
+            box-shadow: 0 0 50px rgba(255,255,255,0.2);
+        }
+        .secret-letter { font-size: 6rem; color: #fff; font-weight: 900; display: block; text-shadow: 0 0 20px #00ff80; margin-top: 10px; }
+
+        /* KODLAMA MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 1000;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-card {
+            background: #0f2027; padding: 30px; border-radius: 15px; max-width: 500px;
+            text-align: center; color: #fff; position: relative; border: 2px solid #00ff80;
+            box-shadow: 0 0 30px rgba(0,255,128,0.2);
+        }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; border: none; background: none; color: #aaa; }
+        .action-link { display: block; background: #00ff80; color: #000; padding: 12px; border-radius: 5px; text-decoration: none; margin: 10px 0; font-weight: bold; font-family: 'Orbitron'; }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .dashboard { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; height: auto; padding-bottom: 50px; }
+            .center-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="top-btn home-btn">⌂ ANA MENÜ</a>
+        <div class="right-group">
+            <button onclick="openCodeModal()" class="top-btn code-btn">⌨ KODLA</button>
+            <button onclick="toggleFullScreen()" id="full-btn" class="top-btn full-btn">⛶ TAM EKRAN</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="scan-line"></div>
+        
+        <div class="dash-header">
+            <div class="mission-title">EKO-KOMUTA MERKEZİ</div>
+            <div class="mission-info-bar">
+                <span id="topic-text">KONU: YÜKLENİYOR...</span>
+                <span>|</span>
+                <span>SEVİYE: <span id="level-idx">1/5</span></span>
+            </div>
+        </div>
+
+        <div class="data-panel region-a" onclick="selectRegion('A')">
+            <div class="panel-title" id="name-a">BÖLGE A</div>
+            <div class="panel-value" id="val-a">1/2</div>
+            <div class="panel-bar"><div class="panel-progress" id="bar-a"></div></div>
+        </div>
+
+        <div class="center-panel">
+            <div class="globe-holo">🌍</div>
+            <div style="margin-top:20px; font-size:0.8rem; letter-spacing:2px; color:#00aaff;">VERİ AKIŞI AKTİF</div>
+        </div>
+
+        <div class="data-panel region-b" onclick="selectRegion('B')">
+            <div class="panel-title" id="name-b">BÖLGE B</div>
+            <div class="panel-value" id="val-b">%25</div>
+            <div class="panel-bar"><div class="panel-progress" id="bar-b"></div></div>
+        </div>
+
+        <div class="action-panel">
+            <div class="question-text" id="question">SORU YÜKLENİYOR...</div>
+            <div style="color:#888; font-size:0.9rem;">(Doğru panelin üzerine tıkla)</div>
+        </div>
+
+        <div class="feedback-overlay" id="feedback">
+            <div class="badge-icon">🌱</div>
+            <h2 style="color:#00ff80; font-family:'Orbitron'; font-size:2.5rem;" id="fb-title">ANALİZ DOĞRU!</h2>
+            <p id="fb-msg" style="color:#fff; font-size:1.2rem;">Müdahale ekibi yola çıktı.</p>
+            
+            <div class="secret-card" id="secret-card">
+                <div style="font-size:1rem; letter-spacing:2px; color:#aaa;">GİZLİ ŞİFRE TAMAMLANDI:</div>
+                <span class="secret-letter">A</span>
+                <!-- <div style="margin-top:10px; font-size:1.2rem; color:#00ff80;">S - I - RA - LA - M - A</div> -->
+            </div>
+
+            <button class="next-btn" id="next-btn" onclick="nextLevel()">SONRAKİ GÖREV ▶</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-card">
+            <button class="close-btn" onclick="closeCodeModal()">×</button>
+            <h2 style="color:#00ff80;">🌍 Veri Madenciliği</h2>
+            <p>TÜİK verilerini Python ile nasıl analiz ederdin?</p>
+            <div style="text-align:left; background:rgba(0,0,0,0.5); padding:10px; font-family:monospace; color:#00ff80; margin:10px 0; border-radius:5px;">
+                if region_a > region_b:<br>
+                &nbsp;&nbsp;send_help("A")
+            </div>
+            <a href="https://github.com/erhan3861/maarif_5_mat_1/blob/main/oyun6.html" target="_blank" class="action-link">🐙 GitHub Kaynak Kodu</a>
+            <a href="https://app.talent14.com/codeEditor" target="_blank" class="action-link" style="background:#00d2ff; color:#000;">✨ Talent14 Editörü</a>
+        </div>
+    </div>
+
+    <script>
+        // --- TAM EKRAN ---
+        function toggleFullScreen() {
+            const btn = document.getElementById('full-btn');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                btn.innerHTML = "⛶ KÜÇÜLT";
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    btn.innerHTML = "⛶ TAM EKRAN";
+                }
+            }
+        }
+
+        // --- OYUN VERİLERİ ---
+        const levels = [
+            {
+                topic: "GERİ DÖNÜŞÜM ORANI",
+                q: "HANGİSİ DAHA ÇOK GERİ DÖNÜŞÜM YAPIYOR?",
+                type: "max",
+                a: { name: "ŞEHİR A", label: "1/2", val: 0.5 },
+                b: { name: "ŞEHİR B", label: "%25", val: 0.25 }
+            },
+            {
+                topic: "ORMANLIK ALAN KAYBI",
+                q: "HANGİ BÖLGEDE ORMAN KAYBI DAHA AZ?",
+                type: "min",
+                a: { name: "BÖLGE X", label: "0,4", val: 0.4 },
+                b: { name: "BÖLGE Y", label: "3/10", val: 0.3 }
+            },
+            {
+                topic: "YENİLENEBİLİR ENERJİ",
+                q: "HANGİSİ DAHA ÇOK GÜNEŞ ENERJİSİ KULLANIYOR?",
+                type: "max",
+                a: { name: "TESİS 1", label: "19/20", val: 0.95 },
+                b: { name: "TESİS 2", label: "%90", val: 0.90 }
+            },
+            {
+                topic: "HAVA KİRLİLİĞİ ORANI",
+                q: "HANGİ ŞEHRİN HAVASI DAHA TEMİZ (KİRLİLİK AZ)?",
+                type: "min",
+                a: { name: "ŞEHİR K", label: "4/100", val: 0.04 },
+                b: { name: "ŞEHİR L", label: "0,1", val: 0.1 }
+            },
+            {
+                topic: "ATIK SU ARITMA",
+                q: "HANGİSİ DAHA ÇOK SU ARITIYOR?",
+                type: "max",
+                a: { name: "MERKEZ A", label: "3/4", val: 0.75 },
+                b: { name: "MERKEZ B", label: "0,80", val: 0.80 }
+            }
+        ];
+
+        let currentIdx = 0;
+
+        window.onload = loadLevel;
+
+        function loadLevel() {
+            if (currentIdx >= levels.length) {
+                return;
+            }
+
+            const data = levels[currentIdx];
+            
+            // UI Güncelleme (Artık hata vermez çünkü ID'ler ayrıldı)
+            document.getElementById('level-idx').innerText = (currentIdx + 1) + "/" + levels.length;
+            document.getElementById('topic-text').innerText = `KONU: ${data.topic}`;
+            document.getElementById('question').innerText = data.q;
+            document.getElementById('feedback').style.display = 'none';
+
+            // Panel Verileri
+            updatePanel('a', data.a);
+            updatePanel('b', data.b);
+        }
+
+        function updatePanel(id, info) {
+            document.getElementById(`name-${id}`).innerText = info.name;
+            document.getElementById(`val-${id}`).innerText = info.label;
+            
+            // Bar animasyonu
+            const bar = document.getElementById(`bar-${id}`);
+            bar.style.width = "0%";
+            setTimeout(() => {
+                bar.style.width = (info.val * 100) + "%";
+            }, 100);
+        }
+
+        function selectRegion(choice) {
+            const data = levels[currentIdx];
+            let correct = "";
+
+            if (data.type === "max") {
+                correct = (data.a.val > data.b.val) ? "A" : "B";
+            } else {
+                correct = (data.a.val < data.b.val) ? "A" : "B";
+            }
+
+            if (choice === correct) {
+                showFeedback(true);
+            } else {
+                alert("Hatalı Analiz! Verileri tekrar karşılaştır.");
+            }
+        }
+
+        function showFeedback(isSuccess) {
+            const fb = document.getElementById('feedback');
+            const title = document.getElementById('fb-title');
+            const msg = document.getElementById('fb-msg');
+            const nextBtn = document.getElementById('next-btn');
+
+            fb.style.display = 'flex';
+
+            if (currentIdx === levels.length - 1) {
+                // Final
+                title.innerText = "GEZEGEN KURTARILDI!";
+                msg.innerText = "Tüm analizler tamamlandı. Veriler güvende.";
+                document.getElementById('secret-card').style.display = 'block';
+                nextBtn.innerText = "ANA MENÜYE DÖN";
+                nextBtn.onclick = () => window.location.href = 'index.html';
+            } else {
+                // Ara Level
+                title.innerText = "ANALİZ DOĞRU!";
+                msg.innerText = "Eko-sistem dengelendi.";
+                document.getElementById('secret-card').style.display = 'none';
+                nextBtn.innerText = "SONRAKİ GÖREV ▶";
+                nextBtn.onclick = nextLevel;
+            }
+        }
+
+        function nextLevel() {
+            currentIdx++;
+            loadLevel();
+        }
+
+        // --- KODLAMA MODAL ---
+        function openCodeModal() { document.getElementById('codeModal').style.display = 'flex'; }
+        function closeCodeModal() { document.getElementById('codeModal').style.display = 'none'; }
+        document.getElementById('codeModal').addEventListener('click', function(e) {
+            if(e.target === this) closeCodeModal();
+        });
+
+    </script>
+</body>
+</html>
